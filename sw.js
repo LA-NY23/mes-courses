@@ -1,4 +1,4 @@
-// Service worker de « Mes courses » : notifications, et page gardée en mémoire pour s'ouvrir tout de suite, même sans réseau.
+// Service worker de « MindPace » : notifications, et page gardée en mémoire pour s'ouvrir tout de suite, même sans réseau.
 // La page est servie depuis la mémoire, puis mise à jour en arrière-plan : une nouvelle version apparaît à l'ouverture suivante.
 const CACHE = "mc-v1";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "favicon-32.png", "apple-touch-icon.png"];
@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
 });
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Mes courses", { body: d.body || "", icon: "icon-192.png", badge: "favicon-32.png", data: { url: d.url || "./" } }));
+  e.waitUntil(self.registration.showNotification(d.title || "MindPace", { body: d.body || "", icon: "icon-192.png", badge: "favicon-32.png", data: { url: d.url || "./" } }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
