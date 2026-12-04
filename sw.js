@@ -1,6 +1,6 @@
 // Service worker de « MindPace » : notifications, et page gardée en mémoire pour s'ouvrir tout de suite, même sans réseau.
-// La page est servie depuis la mémoire, puis mise à jour en arrière-plan : une nouvelle version apparaît à l'ouverture suivante.
-const CACHE = "mc-v1";
+// La page vient du réseau (3 s max) pour toujours avoir la dernière version ; sans réseau, la copie en mémoire prend le relais.
+const CACHE = "mp-v2";
 const FILES = ["./", "manifest.webmanifest", "icon-192.png", "favicon-32.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -11,6 +11,10 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(key, { ignoreSearch: nav });
     const net = fetch(r, { cache: "no-cache" }).then(res => { if (res.ok) c.put(key, res.clone()); return res; });
+    if (nav) { // page : réseau d'abord, mémoire si pas de réponse en 3 s ou hors ligne
+      const late = new Promise(ok => setTimeout(() => ok(hit), 3000));
+      return Promise.race([net.catch(() => hit), late]).then(res => res || net);
+    }
     if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
     return net;
   }));
